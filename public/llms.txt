@@ -21,8 +21,25 @@ Shrimprium is a relaxing, single-player aquarium simulation game. Unlike a stati
 - Offline: installable Progressive Web App with automatic local saves.
 - Price: free to play.
 
+## ShrimpCave (focus and rest timer)
+
+ShrimpCave is a free Pomodoro-style focus and rest timer from the maker of Shrimprium, with a pixel-art shrimp cave. It shares Shrimprium's art, light and shrimp but has no ecosystem simulation; it is built around focus sessions and the breaks between them.
+
+- Focus sessions are a fixed 25 minutes. Leaving the app pauses the timer; it resumes on return.
+- Each finished session gives 2 digs and 2 platform blocks. Digging stone next to the water grows the cave.
+- The full cave is about 250 stones: roughly 125 sessions or 52 hours of focus.
+- Every 4 stones dug makes room for 1 more shrimp. Shrimp breed and grow slowly on their own.
+- Deeper layers go from sand to stone, coral rock and crystal; light reaches only the upper half.
+- Each cave has a purpose (study, meditation, reading, work, making things, other) and a water colour (lagoon, abyss, dusk).
+- A focus journal stays on the device; Aquarium Memories replays the dug cave after a few sessions.
+- Free, no account needed (optional Apple or Google sign-in on the web for backup). 10 languages.
+- Platforms: web browser now at https://cave.shrimprium.com/ ; iOS and Android apps are coming soon.
+
 ## Links
 
 - [Shrimprium](https://shrimprium.com/): official website and devlog.
 - [Play Shrimprium](https://play.shrimprium.com/): play the game in your browser.
 - [Privacy Policy](https://shrimprium.com/privacy.html): how player data is handled.
+- [ShrimpCave](https://shrimprium.com/cave/): about ShrimpCave, the focus and rest timer.
+- [Open ShrimpCave](https://cave.shrimprium.com/): use ShrimpCave in your browser.
+- [ShrimpCave Privacy Policy](https://cave.shrimprium.com/privacy.html): how ShrimpCave handles data.

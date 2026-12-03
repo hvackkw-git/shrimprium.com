@@ -94,6 +94,18 @@ em {
   .nav-full { display: none; }
   .nav-short { display: inline; }
 }
+/* 메뉴가 다섯 개라 아주 좁은 화면에서는 조금 더 줄인다. */
+@media (max-width: 400px) {
+  .top { gap: 6px; padding: 14px 10px; }
+  .brand { font-size: 20px; }
+  .nav { gap: 2px; }
+  .devlog-btn { min-width: 40px; padding: 10px 6px; font-size: 12px; }
+}
+@media (max-width: 340px) {
+  .top { padding: 12px 8px; }
+  .brand { font-size: 18px; }
+  .devlog-btn { min-width: 36px; padding: 10px 4px; }
+}
 
 
 /* 이야기 */
@@ -386,4 +398,79 @@ em {
 @media (prefers-reduced-motion: reduce) {
   .scroll-cue { animation: none; }
   .chapter > *, .finale > * { animation: none !important; }
+}
+
+/* 아직 출시 전인 스토어 버튼 */
+.store-soon { cursor: default; opacity: 0.6; border-style: dashed; }
+.store-soon:hover { border-color: rgba(190, 220, 255, 0.28); background: rgba(10, 16, 26, 0.6); }
+
+/* 홈: 새 앱 소식 */
+.news-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  padding: 7px 16px 7px 7px;
+  border: 1px solid rgba(226, 204, 162, 0.35);
+  border-radius: 999px;
+  background: rgba(10, 16, 26, 0.6);
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+.news-pill b {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e2cca2;
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 600;
+}
+.news-pill:hover { border-color: rgba(226, 204, 162, 0.7); color: var(--text); }
+.news-pill:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+
+/* 홈: 같은 수조에서 나온 다른 앱 */
+.sibling {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 40px var(--gutter) 120px;
+  background: rgba(4, 6, 11, 0.85);
+}
+.sibling .eyebrow { color: #e2cca2; }
+.sibling-card {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 640px;
+  padding: 28px;
+  border: 1px solid rgba(226, 204, 162, 0.28);
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(47, 106, 122, 0.18), rgba(10, 16, 26, 0.7) 60%);
+}
+.sibling-card img { flex: none; width: 112px; height: 112px; border-radius: 24%; image-rendering: pixelated; }
+.sibling-card h2 { font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+.sibling-tag { color: #e2cca2; font-size: 14px; margin-top: 2px; }
+.sibling-card p:not(.sibling-tag):not(.sibling-note) { color: var(--muted); font-size: 15px; margin-top: 12px; }
+.sibling-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.sibling-links a {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.sibling-links a:hover { border-color: rgba(226, 204, 162, 0.6); }
+.sibling-links a:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+.sibling-links .sibling-primary { background: #e2cca2; border-color: #e2cca2; color: var(--bg); }
+.sibling-links .sibling-primary:hover { background: #f0dcb4; }
+.sibling-note { color: var(--muted); font-size: 12px; margin-top: 12px; }
+@media (max-width: 600px) {
+  .sibling-card { flex-direction: column; align-items: center; text-align: center; padding: 24px 20px; }
+  .sibling-links { justify-content: center; }
 }
