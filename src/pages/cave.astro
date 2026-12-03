@@ -1,0 +1,517 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import StoreLinks from '../components/StoreLinks.astro';
+import { url, CAVE_URL, CAVE_APP_STORE_URL, CAVE_PLAY_STORE_URL, CAVE_PRIVACY_URL } from '../site.js';
+import icon from '../assets/cave/shrimpcave-icon.png';
+import lagoon from '../assets/cave/lagoon.png';
+import abyss from '../assets/cave/abyss.png';
+import dusk from '../assets/cave/dusk.png';
+import mural from '../assets/cave/depth-mural.png';
+import shrimp from '../assets/cave/red-shrimp.png';
+
+// 스크롤하면 이 지층 그림을 따라 아래로 내려간다.
+const muralBg = await getImage({ src: mural, format: 'webp', width: 320 });
+const heroIcon = await getImage({ src: icon, format: 'webp', width: 400 });
+const site = Astro.site.href;
+const pageUrl = new URL(url('/cave/'), site).href;
+
+// 수조 미리보기는 132×120 픽셀 그림이라 원본 그대로 두고 CSS로 픽셀을 키운다.
+const waters = [
+  { img: lagoon, name: 'Lagoon', note: 'shallow and clear' },
+  { img: abyss, name: 'Abyss', note: 'deep and still' },
+  { img: dusk, name: 'Dusk', note: 'violet evening' },
+];
+
+// 파기 그림: 바위 8×6칸. 처음 판 물(가운데 2×3)과 이번 세션에 판 두 칸.
+const COLS = 8, ROWS = 6, CELL = 28;
+const start = new Set(['3,0', '4,0', '3,1', '4,1', '3,2', '4,2']);
+const fresh = new Set(['4,3', '5,2']);
+const cells = Array.from({ length: COLS * ROWS }, (_, i) => {
+  const x = i % COLS, y = Math.floor(i / COLS), key = `${x},${y}`;
+  return { x: x * CELL, y: y * CELL, kind: fresh.has(key) ? 'fresh' : start.has(key) ? 'water' : 'rock' };
+});
+
+const journal = [
+  ['Study', 'Chapter 4 notes', '25:00'],
+  ['Meditation', 'Breathing, then nothing', '25:00'],
+  ['Reading', 'Finished the essay', '25:00'],
+];
+
+// 검색엔진·AI 검색이 그대로 인용하기 좋은 핵심 사실. 화면에도 그대로 보인다.
+const LANGUAGES = ['English', 'Korean', 'Japanese', 'Simplified Chinese', 'Traditional Chinese', 'Spanish (Latin America)', 'Portuguese (Brazil)', 'Polish', 'Czech', 'Hindi'];
+const facts = [
+  ['Focus session', '25 minutes, fixed (the classic Pomodoro length)'],
+  ['Reward', '2 digs and 2 platform blocks per finished session'],
+  ['Leaving the app', 'The timer pauses and resumes when you return'],
+  ['Shrimp', 'Room for 1 more shrimp every 4 stones dug; they breed slowly on their own'],
+  ['Whole cave', 'About 250 stones, roughly 125 sessions or 52 hours of focus'],
+  ['Platforms', 'Web browser now; iOS and Android coming soon'],
+  ['Price', 'Free, no account needed'],
+  ['Languages', `${LANGUAGES.length} languages, including English, Korean and Japanese`],
+  ['Privacy', 'Focus journal notes stay on your device'],
+];
+
+const faq = [
+  ['What is ShrimpCave?', 'ShrimpCave is a focus and rest timer with a pixel-art shrimp cave. Each 25-minute focus session you finish lets you dig two more stones out of the rock, so your cave and the shrimp living in it slowly grow along with the time you spend focusing.'],
+  ['How is ShrimpCave different from Shrimprium?', 'They share the same pixel art, light and shrimp. Shrimprium is an aquarium game with a full ecosystem simulation: water chemistry, plants, microbes and genetics. ShrimpCave leaves the simulation out and is built around focus sessions and the breaks between them.'],
+  ['Is ShrimpCave a Pomodoro timer?', 'Yes. ShrimpCave uses the classic Pomodoro rhythm: a fixed 25-minute focus session followed by a break. During the break you tend your shrimp cave instead of scrolling, which makes the rest part of the routine.'],
+  ['Can I use ShrimpCave for meditation, studying or reading?', 'Yes. When you make a new cave you choose what it is for: study, meditation, reading, work, making things, or something else. Each cave keeps its own name, water colour and progress.'],
+  ['Can I change the session length?', 'No. Every focus session is 25 minutes, so there is nothing to set up before you begin. If you switch to another app, the timer pauses and continues when you come back.'],
+  ['Do I need an account?', 'No. You can start right away as a guest and everything is saved on your device. Signing in with Apple or Google on the web is optional and backs up your caves.'],
+  ['Is my focus journal private?', 'Yes. Journal notes stay on your device and are not uploaded to the server.'],
+  ['When is ShrimpCave coming to iOS and Android?', 'The iOS and Android apps are coming soon. ShrimpCave already works in any modern browser at cave.shrimprium.com.'],
+];
+
+const aboutUrl = new URL(url('/about/'), site).href;
+const author = { '@type': 'Person', '@id': `${aboutUrl}#crafty-olive`, name: 'Crafty Olive', url: aboutUrl };
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    '@id': `${pageUrl}#app`,
+    name: 'ShrimpCave',
+    alternateName: 'Shrimp Cave',
+    url: pageUrl,
+    installUrl: CAVE_URL,
+    image: new URL(url('/og-cave.jpg'), site).href,
+    screenshot: new URL(lagoon.src, site).href,
+    description: 'ShrimpCave is a free Pomodoro-style focus and rest timer with a pixel-art shrimp cave. Every 25-minute focus session you finish digs the cave a little deeper and makes room for more shrimp.',
+    applicationCategory: 'LifestyleApplication',
+    applicationSubCategory: 'Focus timer',
+    operatingSystem: 'Web browser (iOS and Android apps coming soon)',
+    browserRequirements: 'Requires a modern browser with WebGL2',
+    inLanguage: ['en', 'ko', 'ja', 'zh-CN', 'zh-TW', 'es-419', 'pt-BR', 'pl', 'cs', 'hi'],
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    featureList: facts.map(([k, v]) => `${k}: ${v}`),
+    keywords: 'focus timer, Pomodoro timer, study timer, rest timer, meditation timer, pixel art, shrimp',
+    author,
+    publisher: author,
+    isRelatedTo: { '@type': 'VideoGame', name: 'Shrimprium', url: site },
+    sameAs: [CAVE_URL, CAVE_APP_STORE_URL, CAVE_PLAY_STORE_URL].filter(Boolean),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Shrimprium', item: site },
+      { '@type': 'ListItem', position: 2, name: 'ShrimpCave', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+  },
+];
+---
+<Base
+  title="ShrimpCave — Pomodoro Focus Timer with a Pixel Shrimp Cave"
+  description="ShrimpCave is a free Pomodoro-style focus and rest timer. Every 25-minute session you finish digs your pixel-art shrimp cave a little deeper and makes room for more shrimp."
+  keywords="focus timer, pomodoro timer, study timer, rest timer, meditation timer, focus app, cozy productivity, pixel art, shrimp, shrimpcave, shrimprium"
+  image={url('/og-cave.jpg')}
+  imageSize={[1200, 630]}
+  imageAlt="ShrimpCave: focus for a while, rest by the water. A red pixel-art shrimp in a teal cave."
+  structuredData={structuredData}
+>
+  <div class="cave-depth" style={`--mural: url(${muralBg.src})`} aria-hidden="true"></div>
+
+  <main class="cave">
+    <section class="cave-hero">
+      <img class="cave-icon" src={heroIcon.src} width="200" height="200" alt="The ShrimpCave app icon: a red pixel-art shrimp in a teal cave." />
+      <p class="eyebrow">ShrimpCave · Focus &amp; rest</p>
+      <h1>Focus for a while.<br /><em>Rest by the water.</em></h1>
+      <p class="sub">A 25-minute focus timer with a shrimp cave <br />that grows a little deeper every time you finish.</p>
+      <StoreLinks play={CAVE_URL} playLabel="Open in browser" appStore={CAVE_APP_STORE_URL} playStore={CAVE_PLAY_STORE_URL} comingSoon />
+      <span class="scroll-cue" aria-hidden="true"></span>
+    </section>
+
+    <section class="cave-glance" aria-labelledby="cave-glance-title">
+      <h2 id="cave-glance-title">ShrimpCave at a glance</h2>
+      <p class="cave-lead">ShrimpCave is a free Pomodoro-style focus and rest timer made by Crafty Olive, the maker of Shrimprium. You focus for 25 minutes, then rest by tending a pixel-art shrimp cave that grows deeper with every session you finish.</p>
+      <dl>
+        {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="cave-chapter">
+      <div class="cave-copy">
+        <p class="num">01</p>
+        <h2>Twenty-five minutes,<br /><em>nothing else.</em></h2>
+        <p>The classic Pomodoro length, nothing to set up. Press start and the tank steps back while a quiet pixel timer counts down. Switch to another app and the clock simply waits for you.</p>
+      </div>
+      <figure class="cave-figure timer" aria-hidden="true">
+        <span class="timer-label">Study · First cave</span>
+        <strong class="timer-time">25:00</strong>
+        <span class="timer-bar">{Array.from({ length: 25 }, (_, i) => <i class={i < 9 ? 'on' : ''}></i>)}</span>
+      </figure>
+    </section>
+
+    <section class="cave-chapter">
+      <div class="cave-copy">
+        <p class="num">02</p>
+        <h2>Every session<br /><em>digs a little deeper.</em></h2>
+        <p>Finish a session and you earn two digs and two platform blocks. Clear the stone next to the water and your tank grows. About 250 stones lie below: some 52 hours of focus, slowly turned into a cave.</p>
+      </div>
+      <figure class="cave-figure">
+        <svg class="dig-grid" viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`} role="img" aria-label="A grid of rock cells with a small pool of water in the middle and two newly dug cells beside it.">
+          {cells.map(({ x, y, kind }) => <rect class={kind} x={x + 1} y={y + 1} width={CELL - 2} height={CELL - 2} rx="3" />)}
+        </svg>
+        <figcaption>+2 digs, +2 blocks per session</figcaption>
+      </figure>
+    </section>
+
+    <section class="cave-chapter">
+      <div class="cave-copy">
+        <p class="num">03</p>
+        <h2>Then,<br /><em>a real break.</em></h2>
+        <p>When the timer ends, put the work down. Dig, place your new blocks, move the plants around, or just watch the shrimp swim. The rest is part of the rhythm, not something to skip.</p>
+      </div>
+      <figure class="cave-figure">
+        <img class="pixel shot" src={lagoon.src} width="396" height="360" alt="A ShrimpCave tank: light falls through a gap in the cave ceiling onto red shrimp and two stone platforms." />
+      </figure>
+    </section>
+
+    <section class="cave-chapter">
+      <div class="cave-copy">
+        <p class="num">04</p>
+        <h2>Shrimp move into<br /><em>the space you make.</em></h2>
+        <p>Every four stones you open make room for one more shrimp. They breed and grow slowly, on their own clock: come back tomorrow and someone new may be waiting.</p>
+      </div>
+      <figure class="cave-figure shrimp-count" aria-hidden="true">
+        <span class="stones">{[0, 1, 2, 3].map(() => <i></i>)}</span>
+        <span class="arrow">=</span>
+        <img class="pixel pixel-shrimp" src={shrimp.src} width={shrimp.width * 5} height={shrimp.height * 5} alt="" />
+        <figcaption>4 stones, 1 more shrimp</figcaption>
+      </figure>
+    </section>
+
+    <section class="cave-chapter">
+      <div class="cave-copy">
+        <p class="num">05</p>
+        <h2>Deeper down,<br /><em>the light fades.</em></h2>
+        <p>Sand gives way to stone, then coral rock, then crystal. Sunlight reaches only the upper half of the cave. Below it, everything turns quiet and dark.</p>
+      </div>
+      <figure class="cave-figure strata" aria-hidden="true">
+        <img src={muralBg.src} width="160" height="640" loading="lazy" alt="" />
+        <ol>
+          <li>Sand</li>
+          <li>Stone</li>
+          <li class="dark">Coral rock</li>
+          <li class="dark">Crystal</li>
+        </ol>
+        <span class="light-line">where the light ends</span>
+      </figure>
+    </section>
+
+    <section class="cave-chapter">
+      <div class="cave-copy">
+        <p class="num">06</p>
+        <h2>A cave for<br /><em>each kind of focus.</em></h2>
+        <p>Study, meditation, reading, work, making things. Give each one its own cave and water: a shallow lagoon, a deep abyss, or a violet dusk.</p>
+      </div>
+      <figure class="cave-figure waters">
+        {waters.map(({ img, name, note }) => (
+          <div>
+            <img class="pixel" src={img.src} width="132" height="120" loading="lazy" alt={`${name} water in ShrimpCave`} />
+            <b>{name}</b><small>{note}</small>
+          </div>
+        ))}
+      </figure>
+    </section>
+
+    <section class="cave-chapter">
+      <div class="cave-copy">
+        <p class="num">07</p>
+        <h2>Look back<br /><em>on the way down.</em></h2>
+        <p>Leave a line in your focus journal after each session; it stays on your device. After a few sessions, Aquarium Memories plays back the cave you dug, scene by scene.</p>
+      </div>
+      <figure class="cave-figure journal" aria-hidden="true">
+        <span class="journal-title">Focus journal</span>
+        <ul>
+          {journal.map(([kind, note, time]) => <li><b>{kind}</b><span>{note}</span><time>{time}</time></li>)}
+        </ul>
+      </figure>
+    </section>
+
+    <section class="cave-faq" aria-labelledby="cave-faq-title">
+      <h2 id="cave-faq-title">Questions</h2>
+      {faq.map(([q, a]) => (
+        <details>
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </section>
+
+    <section class="finale cave-finale">
+      <h2>Focus, rest,<br /><em>dig a little deeper.</em></h2>
+      <StoreLinks play={CAVE_URL} playLabel="Open in browser" appStore={CAVE_APP_STORE_URL} playStore={CAVE_PLAY_STORE_URL} comingSoon />
+      <p class="platforms">Web · iOS and Android coming soon · Free</p>
+      <p class="about">ShrimpCave is a free focus and rest timer from the maker of <a href={url('/')}>Shrimprium</a>. Focus for 25 minutes, take a break with your shrimp, and watch a pixel-art cave grow out of the hours you spend focusing. <a href={CAVE_PRIVACY_URL}>ShrimpCave privacy policy</a>.</p>
+    </section>
+  </main>
+</Base>
+
+<script>
+  // 스크롤 타임라인을 지원하지 않는 브라우저에서는 스크롤 비율로 지층 위치를 직접 옮긴다.
+  const depth = document.querySelector<HTMLElement>('.cave-depth');
+  if (depth && !CSS.supports('animation-timeline: scroll()') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      depth.style.backgroundPositionY = `${max > 0 ? (scrollY / max) * 100 : 0}%`;
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>
+
+<style>
+  .cave-depth {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: var(--mural) center 0% / 100% auto no-repeat;
+    opacity: 0.3;
+    filter: saturate(0.85);
+  }
+  .cave-depth::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 90% at 50% 40%, transparent 0%, var(--bg) 85%);
+  }
+  @supports (animation-timeline: scroll()) {
+    .cave-depth {
+      animation: descend linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes descend {
+    from { background-position-y: 0%; }
+    to { background-position-y: 100%; }
+  }
+
+  .cave :global(em) {
+    background-image: linear-gradient(100deg, #ffe7c4 0%, #e2cca2 45%, #7fddeb 100%);
+  }
+  .cave .eyebrow { color: #e2cca2; }
+
+  .cave-hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px var(--gutter) 140px;
+  }
+  .cave-icon {
+    width: clamp(132px, 18vw, 200px);
+    height: auto;
+    border-radius: 24%;
+    image-rendering: pixelated;
+    box-shadow: 0 0 0 1px rgba(226, 204, 162, 0.25), 0 20px 80px rgba(226, 204, 162, 0.18);
+    margin-bottom: 32px;
+  }
+  .cave-hero h1 {
+    font-size: clamp(40px, 7vw, 84px);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+    margin-top: 18px;
+  }
+  .cave-hero .sub { color: var(--muted); font-size: 18px; margin-top: 24px; }
+
+  .cave-chapter {
+    min-height: 85vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 96px);
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 80px var(--gutter);
+  }
+  .cave-chapter h2 {
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+  }
+  .cave-copy > p:not(.num) { color: var(--muted); font-size: 17px; margin-top: 20px; }
+  .cave .num { color: #e2cca2; }
+
+  .cave-figure {
+    justify-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .pixel { image-rendering: pixelated; }
+  .shot {
+    width: 396px;
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--line), 0 24px 64px rgba(0, 0, 0, 0.5);
+  }
+
+  .timer {
+    padding: 36px 40px 32px;
+    border: 1px solid rgba(226, 204, 162, 0.3);
+    border-radius: 14px;
+    background: rgba(8, 12, 20, 0.7);
+  }
+  .timer-label { letter-spacing: 0.08em; }
+  .timer-time {
+    font-size: clamp(64px, 9vw, 96px);
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  .timer-bar { display: flex; gap: 4px; }
+  .timer-bar i { width: 8px; height: 8px; background: rgba(226, 204, 162, 0.18); }
+  .timer-bar i.on { background: #e2cca2; }
+
+  .dig-grid { width: 300px; max-width: 100%; height: auto; }
+  .dig-grid .rock { fill: #2b2620; stroke: #3c342b; }
+  .dig-grid .water { fill: #1d3b52; }
+  .dig-grid .fresh { fill: #2f6a7a; stroke: #e2cca2; stroke-width: 2; }
+
+  .shrimp-count { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 20px; }
+  .shrimp-count figcaption { flex-basis: 100%; text-align: center; }
+  .stones { display: grid; grid-template-columns: repeat(2, 36px); gap: 4px; }
+  .stones i { height: 36px; background: #2f6a7a; border: 2px solid #e2cca2; border-radius: 3px; }
+  .arrow { font-size: 32px; color: #e2cca2; }
+  .pixel-shrimp { width: 150px; height: auto; }
+
+  .strata { position: relative; flex-direction: row; align-items: stretch; gap: 20px; }
+  .strata img { width: 120px; height: 480px; object-fit: cover; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+  .strata ol { list-style: none; display: grid; grid-template-rows: repeat(4, 1fr); align-items: center; }
+  .strata li { color: var(--text); }
+  .strata li.dark { color: var(--muted); }
+  .light-line {
+    position: absolute;
+    left: -12px;
+    right: -12px;
+    top: 50%;
+    border-top: 1px dashed rgba(226, 204, 162, 0.7);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #e2cca2;
+    text-align: right;
+    padding-top: 4px;
+  }
+
+  .waters { flex-direction: row; gap: 16px; width: 100%; max-width: 440px; }
+  .waters div { flex: 1; min-width: 0; }
+  .waters div { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .waters img { width: 100%; max-width: 132px; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); margin-bottom: 10px; }
+  .waters b { color: var(--text); font-weight: 600; }
+  .waters small { font-size: 12px; }
+
+  .journal {
+    width: min(100%, 360px);
+    align-items: stretch;
+    padding: 24px;
+    border: 1px solid rgba(226, 204, 162, 0.3);
+    border-radius: 14px;
+    background: rgba(8, 12, 20, 0.7);
+  }
+  .journal-title { color: #e2cca2; letter-spacing: 0.08em; }
+  .journal ul { list-style: none; }
+  .journal li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .journal b { color: var(--text); font-weight: 600; }
+  .journal span { grid-row: 2; font-size: 13px; }
+  .journal time { grid-row: 1 / 3; grid-column: 2; align-self: center; font-variant-numeric: tabular-nums; }
+
+  .cave-glance {
+    max-width: calc(820px + var(--gutter) * 2);
+    margin: 0 auto;
+    padding: 40px var(--gutter) 40px;
+  }
+  .cave-glance h2 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 600; letter-spacing: -0.03em; }
+  .cave-lead { color: var(--muted); font-size: 17px; margin-top: 12px; }
+  .cave-glance dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1px;
+    margin-top: 28px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--line);
+  }
+  .cave-glance dl div { padding: 16px 18px; background: rgba(6, 9, 15, 0.92); }
+  .cave-glance dt { color: #e2cca2; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .cave-glance dd { font-size: 15px; margin-top: 4px; }
+
+  .cave-faq {
+    max-width: calc(720px + var(--gutter) * 2);
+    margin: 0 auto;
+    padding: 80px var(--gutter);
+  }
+  .cave-faq h2 { font-size: clamp(26px, 3vw, 34px); font-weight: 600; letter-spacing: -0.03em; margin-bottom: 24px; }
+  .cave-faq details { border-top: 1px solid var(--line); }
+  .cave-faq details:last-child { border-bottom: 1px solid var(--line); }
+  .cave-faq summary {
+    cursor: pointer;
+    padding: 18px 0;
+    font-size: 17px;
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .cave-faq summary::-webkit-details-marker { display: none; }
+  .cave-faq summary::after { content: '+'; color: #e2cca2; font-weight: 400; }
+  .cave-faq details[open] summary::after { content: '−'; }
+  .cave-faq summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+  .cave-faq details p { color: var(--muted); padding-bottom: 20px; }
+
+  .cave-finale .about a { color: var(--text); }
+
+  @supports (animation-timeline: view()) {
+    .cave-chapter > * {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .cave-chapter {
+      grid-template-columns: 1fr;
+      min-height: auto;
+      padding: 72px var(--gutter);
+      gap: 40px;
+    }
+    .cave-figure { order: -1; }
+    .cave-copy > p:not(.num) { font-size: 16px; }
+    .cave-hero .sub br { display: none; }
+  }
+  @media (max-width: 420px) {
+    .waters { gap: 10px; }
+    .timer { padding: 28px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cave-depth { animation: none; }
+    .cave-chapter > * { animation: none !important; }
+  }
+</style>
